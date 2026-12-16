@@ -1,16 +1,21 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Twin Lanterns — hand-in script for this spot-the-difference entry.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// The game itself lives in game/ as plain static files: no build step, no
+// network, just a page and its modules that a desktop browser can open
+// offline. Two lantern-lit scenes sit side by side; the player hunts the
+// small ways they differ before the timer runs out.
+//
+// My job here is narrow and boring on purpose, which is exactly what a
+// hand-in should be:
+//   1. copy game/ and screenshots/ next to this file into the output dir
+//   2. ask the vendored make.fun library to summarise that output as
+//      dossier.json, under the scorer's caps declared further down
+// If the dossier builder refuses, I print every reason it would give
+// (not just the first) so a local run tells me everything to fix at once.
+//
+// Local check, outside the grader container:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Preview the game itself with `node serve.ts` (http://localhost:8080).
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -19,13 +24,35 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const repoDir = fileURLToPath(new URL('.', import.meta.url));
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+/** One short progress line per hand-in step, so a local run reads top to bottom. */
+function note(step: string): void {
+  console.log(`[twin-lanterns] ${step}`);
+}
+
+/** Copy one named folder from beside this file into the output, if it exists. */
+function stageFolder(name: string): void {
+  const from = join(repoDir, name);
+  const to = join(outputDir, name);
+  mkdirSync(to, { recursive: true });
+  if (existsSync(from)) {
+    cpSync(from, to, { recursive: true });
+    note(`staged ${name}/`);
+  } else {
+    note(`no ${name}/ beside main.ts; left the output folder empty`);
+  }
+}
+
+note(`handing in Twin Lanterns to ${outputDir}`);
+mkdirSync(outputDir, { recursive: true });
+// game/ is required, so copy it unconditionally; screenshots/ is staged
+// the same way but tolerated as missing here — the dossier step below
+// is the one that reports an empty or absent screenshots folder.
+cpSync(join(repoDir, 'game'), join(outputDir, 'game'), { recursive: true });
+note('staged game/');
+stageFolder('screenshots');
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
@@ -39,15 +66,15 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossier = buildDossier(outputDir, caps);
+  writeFileSync(join(outputDir, 'dossier.json'), dossier);
+  note(`wrote dossier.json (${dossier.length.toLocaleString('en-US')} characters)`);
+  note('hand-in complete');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
-  // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
-  // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
-  console.error(refusalReport(out, 'game', caps, err));
+  // buildDossier stops at its first refusal; I would rather see the whole
+  // list in one local run than fix one cap, re-run, and meet the next.
+  console.error(refusalReport(outputDir, 'game', caps, err));
   process.exitCode = 1;
 }
 
