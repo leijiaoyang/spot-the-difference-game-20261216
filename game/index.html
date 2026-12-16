@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twin Lanterns — a spot-the-difference hunt</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span class="lamp lamp-a"></span><span class="lamp lamp-b"></span></div>
+      <div>
+        <h1>Twin Lanterns</h1>
+        <p id="scene-name">Choose a scene</p>
+      </div>
+    </div>
+    <div class="hud-stats" role="status" aria-live="polite">
+      <div class="stat stat-big"><span class="stat-label">Still hiding</span><span id="remaining" class="stat-value">–</span></div>
+      <div class="stat"><span class="stat-label">Found</span><span id="found" class="stat-value">0 / 0</span></div>
+      <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
+      <div class="stat"><span class="stat-label">Streak</span><span id="streak" class="stat-value">×1</span></div>
+      <div class="stat timer-stat">
+        <span class="stat-label">Time</span><span id="timer" class="stat-value">0:00</span>
+        <div class="timer-track"><div id="timer-bar"></div></div>
+      </div>
+    </div>
+    <nav class="hud-buttons">
+      <button id="btn-hint" type="button" title="Hint (H)">Hint <span id="hint-count">3</span></button>
+      <button id="btn-lens" type="button" title="Magnifier lens (Z)" aria-pressed="false">Lens</button>
+      <button id="btn-pause" type="button" title="Pause (P)">Pause</button>
+      <button id="btn-help" type="button" title="How to play (?)">Help</button>
+      <button id="btn-mute" type="button" title="Sound (M)" aria-pressed="false">Sound on</button>
+      <button id="btn-menu" type="button" title="Scene menu (Esc)">Scenes</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+   <div id="panels-row">
+    <figure class="panel-wrap">
+      <figcaption><span class="panel-tag tag-a">Picture A</span><span class="panel-sub">the original</span></figcaption>
+      <canvas id="panel-a" width="600" height="460" aria-label="Left picture. Click a difference, or use arrow keys and Enter."></canvas>
+    </figure>
+    <div id="divider" aria-hidden="true"><span>vs</span></div>
+    <figure class="panel-wrap">
+      <figcaption><span class="panel-tag tag-b">Picture B</span><span class="panel-sub">the twin</span></figcaption>
+      <canvas id="panel-b" width="600" height="460" aria-label="Right picture. Click a difference, or use arrow keys and Enter."></canvas>
+    </figure>
+   </div>
+    <div id="checklist" aria-label="Differences found so far"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <section id="overlay" class="overlay">
+      <div class="card" id="overlay-card"></div>
+    </section>
+  </main>
+
+  <footer id="foot">
+    <span>Click either picture where they differ.</span>
+    <span class="keys">Arrows + Enter mark &nbsp;·&nbsp; H hint &nbsp;·&nbsp; Z lens &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M sound &nbsp;·&nbsp; 1–4 scenes</span>
+    <span id="best">Best score 0</span>
+  </footer>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
